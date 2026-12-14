@@ -751,8 +751,9 @@ final class InputAdapter {
         var selection: NSRange
     }
     private var pendingTap: PendingTap?
-    /// The selection the client reported right after the first marked text of the composition: an
-    /// application that pins or misreports it reports the same afterwards, which is not a click.
+    /// The selection the client reported right after the last marked text update of the
+    /// composition: an application that pins or misreports it reports the same afterwards, which
+    /// is not a click.
     private var selectionAtStart: NSRange?
     /// The application tells its marked range (it did so right after the first marked text).
     private var reportsMarkedRange = true
@@ -1639,9 +1640,11 @@ final class InputAdapter {
             if !(isComposing && lastMarked == shown.marked) {
                 let starting = !isComposing
                 client.setMarkedText(shown.marked, replacementRange: textRangeNotFound)
+                // What this application reports right after each marked-text update when nobody
+                // has touched the caret (some Electron editors report a relative selection whose
+                // length grows with the marked text, e.g. {0, len} while markedRange is {2, len}).
+                selectionAtStart = client.selectedRange()
                 if starting {
-                    // What this application reports of a composition that nobody has touched.
-                    selectionAtStart = client.selectedRange()
                     reportsMarkedRange = client.markedRange().location != NSNotFound
                     textFollowsMarked = markedTextIsReadBack(shown.marked, client: client)
                 } else if textFollowsMarked {

@@ -55,6 +55,8 @@ final class FakeTextClient: TextClient {
     /// application that reacts to the new text by calling the input method (the system's
     /// commitComposition, a key) from inside the call.
     var onInsertText: ((String) -> Void)?
+    /// Not nil: called at the end of every setMarkedText, once the field holds the marked text.
+    var onSetMarkedText: ((MarkedText) -> Void)?
     var bundleIdentifier: String? = "com.apple.TextEdit"
     var clientIdentifier: String? = "client-1"
     var windowLevel = 5
@@ -250,6 +252,7 @@ final class FakeTextClient: TextClient {
         case .endOfMarked:
             selection = NSRange(location: target.location + new.count, length: 0)
         }
+        onSetMarkedText?(text)
     }
 
     func clearMarkedText() {
